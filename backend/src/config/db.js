@@ -1,3 +1,4 @@
+
 import mysql from 'mysql2/promise';
 import { env } from '../config/env.js';
 
@@ -56,28 +57,13 @@ const EXECUTION_TABLE_SQL = `
 `;
 
 export async function initDatabase() {
-  const bootstrapConnection = await mysql.createConnection({
-    host: env.db.host,
-    port: env.db.port,
-    user: env.db.user,
-    password: env.db.password,
-  });
-
-  try {
-    const safeDbName = env.db.database.replace(/`/g, '');
-    await bootstrapConnection.query(
-      `CREATE DATABASE IF NOT EXISTS \`${safeDbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-    );
-  } finally {
-    await bootstrapConnection.end();
-  }
-
   pool = mysql.createPool({
     host: env.db.host,
     port: env.db.port,
     user: env.db.user,
     password: env.db.password,
     database: env.db.database,
+    ssl: env.db.ssl,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,

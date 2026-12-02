@@ -1,11 +1,20 @@
 import fs from 'node:fs';
 import dotenv from 'dotenv';
-
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 dotenv.config();
 
 const rawKey = process.env.GEMINI_API_KEY?.trim() ?? '';
 const PLACEHOLDER_KEYS = new Set(['your_gemini_api_key_here', 'YOUR_KEY_HERE']);
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
+const tidbCaPath = path.resolve(currentDir, '../../certs/tidb-ca.pem');
 
+const dbSsl = process.env.DB_SSL === 'true'
+  ? {
+      ca: fs.readFileSync(tidbCaPath, 'utf8'),
+      rejectUnauthorized: true,
+    }
+  : undefined;
 const rawJwtSecret = process.env.JWT_SECRET?.trim() ?? '';
 const PLACEHOLDER_SECRETS = new Set([
   'replace_with_a_long_random_secret',
@@ -39,12 +48,13 @@ export const env = {
   geminiApiKey: rawKey,
   geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite',
   geminiConfigured: Boolean(rawKey && !PLACEHOLDER_KEYS.has(rawKey)),
-  db: {
+    db: {
     host: process.env.DB_HOST?.trim() || '127.0.0.1',
     port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER?.trim() || 'root',
     password: process.env.DB_PASSWORD ?? '',
     database: process.env.DB_NAME?.trim() || 'codefix_ai',
+    ssl: dbSsl,
   },
   jwt: {
     secret: rawJwtSecret,
