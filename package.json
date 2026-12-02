@@ -1,0 +1,13 @@
+{
+  "name": "codefix-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CodeFix AI - AI Code Debugging Assistant",
+  "scripts": {
+    "install:backend": "npm --prefix backend install",
+    "install:frontend": "npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}
